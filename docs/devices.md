@@ -1346,6 +1346,7 @@ An order whose answer is lost may or may not have been applied, so until the com
 
 The copy lives in `standby/copy/` in that computer's work folder, never in the app's own data folder, and nothing there opens it as a first mate.
 Each batch of changes is written first to `standby/redo.json` and applied whole, so a restart finishes it; the copy on disk is always as of one change of the home's, and a home that stops in the middle of a change leaves a copy that opens.
+The files command refuses the sign-ins and keys in the copy, in a full copy being built and in the copy one replaces, as it refuses them in the data folder, and refuses `blobs/` and `redo.json` whole (`docs/files.md`, "What is refused").
 The work mode's `status` command says when the copy is from.
 Windows refuses to rename or remove a file or folder another reader holds open, so the keeper's writes and the reads of another copy gathering this one never overlap: a write waits until every read under way has closed its file, and a read waits while a write runs (`CopyAccess`, `src/core/standby/copyAccess.ts`).
 A file's hash answers only once the file is closed again (`hashFile`, `src/core/homeMove/record.ts`), so a rename right after it finds nothing open.
