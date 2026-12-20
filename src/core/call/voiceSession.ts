@@ -1,9 +1,10 @@
 import { WebSocket } from "ws";
 import {
-  cardChangedNote,
   cardInstructions,
   earlierResultNote,
+  openingCard,
   retoldInstructions,
+  silentCardNote,
 } from "../prompts/liveVoiceCall";
 import type { ProviderEvent, Reopened } from "./callTrace";
 
@@ -404,6 +405,7 @@ export async function openRealtimeVoice(input: {
   carry?: Carry;
 }): Promise<VoiceSession> {
   const { socket, dialect, carry } = input;
+  const opening = openingCard(Boolean(carry));
   const retold = carry && !carry.resume ? recentTurns(carry.said, RETOLD_BYTES) : [];
   const instructions =
     dialect.retell === "instructions"
@@ -564,7 +566,7 @@ export async function openRealtimeVoice(input: {
     },
     setCard(note) {
       // Grok reads no conversation item as context, so the card rides the instructions.
-      send(update(dialect.later(tools), cardInstructions(instructions, note)));
+      send(update(dialect.later(tools), cardInstructions(instructions, note, opening())));
     },
     sendResult(id, result, speak) {
       ask(
@@ -638,6 +640,7 @@ export async function openGeminiVoice(input: {
   carry?: Carry;
 }): Promise<VoiceSession> {
   const { carry } = input;
+  const opening = openingCard(Boolean(carry));
   const instructions = carry
     ? cardInstructions(
         carry.resume
@@ -770,7 +773,7 @@ export async function openGeminiVoice(input: {
               role: "user",
               parts: [
                 {
-                  text: cardChangedNote(note),
+                  text: silentCardNote(note, opening()),
                 },
               ],
             },
