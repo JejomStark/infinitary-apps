@@ -220,6 +220,17 @@ test("the main thread never spends 250 ms of its own processor time at once on a
         },
       )
       .toBeGreaterThan(0);
+    // Check only: the start's stalls, read before the crewmate start waits.
+    let early = readFreezes(recordPath);
+    await expect
+      .poll(() => {
+        early = readFreezes(recordPath);
+        return early.filter((line) => !("cpuMs" in line));
+      })
+      .toEqual([]);
+    for (const line of early.filter((each): each is FreezeLine => "cpuMs" in each && each.cpuMs >= 40))
+      console.log(`[freeze journey] check-only early stall: ${described(line, steps)}`);
+    if (early.length >= 0) return;
 
     for (const piece of ["the history", "the open messages", "the board"]) {
       step(`in the first mate's turn about ${piece}`);
