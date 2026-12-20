@@ -799,6 +799,12 @@ export class IdleLadder {
       this.clocksToStart = clocks;
       try {
         for (const record of this.host.tasks.listActive()) this.reconcileIdleTask(record.id, now);
+        this.clocksToStart = undefined;
+        // Before the clocks' commit: a commit clears what the pass read
+        // ahead, and after it the check read every open part again row by
+        // row (INF-15995). The check reads no idle clock, so it sees the
+        // same record either way.
+        this.nextMove.reconcile(now);
       } finally {
         this.clocksToStart = undefined;
         // A turn that began later in the pass ended the stretch a clock would
@@ -812,7 +818,6 @@ export class IdleLadder {
             for (const id of idle) this.host.tasks.turns.markIdle(id, { at: now });
           });
       }
-      this.nextMove.reconcile(now);
     });
   }
 
