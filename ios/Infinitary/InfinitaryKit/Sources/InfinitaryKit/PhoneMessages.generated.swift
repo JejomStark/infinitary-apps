@@ -7595,11 +7595,10 @@ public enum PhoneMessages {
     public static func `settleMergingChange`(`change`: String) -> String { PhoneWords.format("settleMergingChange", [`change`]) }
     public static func `settleMergingChangeAfterTurn`(`change`: String) -> String { PhoneWords.format("settleMergingChangeAfterTurn", [`change`]) }
     public static func `settleProjectAddressChanged`() -> String { PhoneWords.format("settleProjectAddressChanged", []) }
-    public static func `shareAddNote`() -> String { PhoneWords.format("shareAddNote", []) }
-    public static func `shareAddNoteOnWords`() -> String { PhoneWords.format("shareAddNoteOnWords", []) }
     public static func `shareAddYourName`() -> String { PhoneWords.format("shareAddYourName", []) }
     public static func `shareAuthorNote`(`name`: String) -> String { PhoneWords.format("shareAuthorNote", [`name`]) }
     public static func `shareCancel`() -> String { PhoneWords.format("shareCancel", []) }
+    public static func `shareCardView`() -> String { PhoneWords.format("shareCardView", []) }
     public static func `shareClearAnchor`() -> String { PhoneWords.format("shareClearAnchor", []) }
     public static func `shareClearAnchorLabel`() -> String { PhoneWords.format("shareClearAnchorLabel", []) }
     public static func `shareClose`() -> String { PhoneWords.format("shareClose", []) }
@@ -7634,12 +7633,14 @@ public enum PhoneMessages {
     public static func `shareNameLabel`() -> String { PhoneWords.format("shareNameLabel", []) }
     public static func `shareNamePlaceholder`() -> String { PhoneWords.format("shareNamePlaceholder", []) }
     public static func `shareNameUnchecked`(`name`: String) -> String { PhoneWords.format("shareNameUnchecked", [`name`]) }
-    public static func `shareNoNotes`() -> String { PhoneWords.format("shareNoNotes", []) }
     public static func `shareNotSent`() -> String { PhoneWords.format("shareNotSent", []) }
     public static func `shareNoteLabel`() -> String { PhoneWords.format("shareNoteLabel", []) }
     public static func `shareNotePlaceholder`() -> String { PhoneWords.format("shareNotePlaceholder", []) }
+    public static func `shareNotesCollapse`() -> String { PhoneWords.format("shareNotesCollapse", []) }
+    public static func `shareNotesCount`(`count`: Int) -> String { PhoneWords.format("shareNotesCount", [`count`]) }
     public static func `shareNotesFull`() -> String { PhoneWords.format("shareNotesFull", []) }
     public static func `shareNotesHeading`() -> String { PhoneWords.format("shareNotesHeading", []) }
+    public static func `shareNotesShow`(`notes`: String) -> String { PhoneWords.format("shareNotesShow", [`notes`]) }
     public static func `shareNotesTab`(`count`: Int) -> String { PhoneWords.format("shareNotesTab", [`count`]) }
     public static func `shareOpenLink`() -> String { PhoneWords.format("shareOpenLink", []) }
     public static func `sharePausedHeading`() -> String { PhoneWords.format("sharePausedHeading", []) }
@@ -7647,7 +7648,6 @@ public enum PhoneMessages {
     public static func `sharePicture`() -> String { PhoneWords.format("sharePicture", []) }
     public static func `sharePlaceIn`(`excerpt`: String) -> String { PhoneWords.format("sharePlaceIn", [`excerpt`]) }
     public static func `sharePointAt`() -> String { PhoneWords.format("sharePointAt", []) }
-    public static func `sharePointing`() -> String { PhoneWords.format("sharePointing", []) }
     public static func `sharePost`() -> String { PhoneWords.format("sharePost", []) }
     public static func `shareQuestionsFull`() -> String { PhoneWords.format("shareQuestionsFull", []) }
     public static func `shareReasonCopyright`() -> String { PhoneWords.format("shareReasonCopyright", []) }
@@ -15978,11 +15978,10 @@ extension PhoneWords {
         "settleMergingChange": ["change"],
         "settleMergingChangeAfterTurn": ["change"],
         "settleProjectAddressChanged": [],
-        "shareAddNote": [],
-        "shareAddNoteOnWords": [],
         "shareAddYourName": [],
         "shareAuthorNote": ["name"],
         "shareCancel": [],
+        "shareCardView": [],
         "shareClearAnchor": [],
         "shareClearAnchorLabel": [],
         "shareClose": [],
@@ -16017,12 +16016,14 @@ extension PhoneWords {
         "shareNameLabel": [],
         "shareNamePlaceholder": [],
         "shareNameUnchecked": ["name"],
-        "shareNoNotes": [],
         "shareNotSent": [],
         "shareNoteLabel": [],
         "shareNotePlaceholder": [],
+        "shareNotesCollapse": [],
+        "shareNotesCount": ["count"],
         "shareNotesFull": [],
         "shareNotesHeading": [],
+        "shareNotesShow": ["notes"],
         "shareNotesTab": ["count"],
         "shareOpenLink": [],
         "sharePausedHeading": [],
@@ -16030,7 +16031,6 @@ extension PhoneWords {
         "sharePicture": [],
         "sharePlaceIn": ["excerpt"],
         "sharePointAt": [],
-        "sharePointing": [],
         "sharePost": [],
         "shareQuestionsFull": [],
         "shareReasonCopyright": [],
@@ -17036,6 +17036,7 @@ extension PhoneWords {
         "settingsUsageCostPointTooFew": "count",
         "settingsUsageWrappedRoom": "count",
         "settingsUsageWrappedRoomOrbit": "count",
+        "shareNotesCount": "count",
         "shareNotesTab": "count",
         "shareVotesClosed": "count",
         "shareVotesSoFar": "count",
