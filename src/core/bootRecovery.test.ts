@@ -138,13 +138,16 @@ describe("recoverAtBoot", () => {
 
   // INF-15995: with the idle sweep in it, the start's one stretch of the main
   // thread came near the freeze line on a slow processor. The freeze recorder's
-  // beat is a timer, so the sweep runs after a timer set before recovery began.
-  it("runs the idle sweep after a timer set before recovery began", async () => {
+  // beat is a timer set before recovery, due later than one recovery sets but
+  // overdue once the rest of the start has run, which is when its turn comes.
+  it("runs the idle sweep after a beat that came due while the start ran", async () => {
     const { happened, run } = boot({ enteredSafeMode: false });
-    setTimeout(() => happened.push("a timer set before recovery"), 0);
+    setTimeout(() => happened.push("beat"), 10);
     const recovered = run();
     expect(happened.at(-1)).toBe("inbox sweep at 5000");
+    const startEnds = performance.now() + 15;
+    while (performance.now() < startEnds);
     await recovered;
-    expect(happened.slice(-2)).toEqual(["a timer set before recovery", "idle sweep at 5000"]);
+    expect(happened.slice(-2)).toEqual(["beat", "idle sweep at 5000"]);
   });
 });
