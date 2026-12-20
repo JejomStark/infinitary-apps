@@ -230,6 +230,8 @@ test("the main thread never spends 250 ms of its own processor time at once on a
       .toEqual([]);
     for (const line of early.filter((each): each is FreezeLine => "cpuMs" in each && each.cpuMs >= 40))
       console.log(`[freeze journey] check-only early stall: ${described(line, steps)}`);
+    for (const line of early.filter((each): each is FreezeLine => "cpuMs" in each && each.cpuMs >= 100))
+      console.log(`[freeze journey] check-only early stall json: ${JSON.stringify({ ...line, frames: undefined })}`);
     if (early.length >= 0) return;
 
     for (const piece of ["the history", "the open messages", "the board"]) {
