@@ -15,6 +15,7 @@ import {
   setAsideRecord,
   WAY_BACK_KEY,
 } from "../homeMove/record";
+import { STANDBY_DIR } from "../standby/keeper";
 import { openDatabase } from "../storage/db";
 import { FileReach, FileRefusal, isProtectedFile, protectedPlaces } from "./fileReach";
 
@@ -198,6 +199,9 @@ describe("the files command after something is set aside under moved-away", () =
     const empty = at.places
       .filter((place) => place.startsWith(`${at.homeData}${sep}`))
       .filter((place) => !relative(at.homeData, place).startsWith(MOVED_AWAY_DIR))
+      // A hand-over leaves the work folder's kept copy of the record in place (`KEPT_IN_WORK`);
+      // keptCopyReach.bounded.test.ts holds the record in its places through the real keeper.
+      .filter((place) => !inside(place, join(at.workDir, STANDBY_DIR)))
       .filter((place) =>
         [...filesUnder(at.homeData).values()].every((file) => !inside(file, place)),
       );
