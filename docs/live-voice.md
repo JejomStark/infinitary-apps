@@ -407,9 +407,15 @@ A stand-in proves what the app sends and does, never what a real voice model say
 
 ## The call replay
 
-`scripts/live-voice-replay.ts` holds thirty-four spoken requests (`scripts/live-voice/calls.ts`), wishes such as "I really hope we can consolidate these" among them, with real voices through the app's own list, test call, sessions and call service; only the first mate's turn is written down in advance.
-It scores whether each request that needs work asked for it and each that does not was answered straight away (precision, recall, F1 and accuracy), and counts requests asked twice, results never spoken, long silences, and words that tell the person someone else does the work, a second self included, such as "Letting me note your consolidation hope" (`tests/live-voice-score.test.ts`).
-It also lists each request the voice said it was on, such as "On it." or "Let me look.", without starting work, which leaves the person waiting for nothing.
+`scripts/live-voice-replay.ts` holds fifty-four spoken requests in nine calls (`scripts/live-voice/calls.ts`), wishes such as "I really hope we can consolidate these" among them, with real voices through the app's own list, test call, sessions and call service, as a desktop window that runs the voice's moves and held presses; only the first mate's turn, the window's card stack and the home's side of the cards are stood in for.
+Nineteen are spoken card asks the voice presses: moving through the cards, scrolling, putting a card aside and bringing cards back, picks, words typed into a Something else row or the reply field, ordinary presses, and a held merge read back and then confirmed; another is the held merge called off, and two ask about a card that is not in front, which belong to work.
+Each request is labelled with the route its answer must take: the voice's own `press`, `work`, or neither, an answer straight away; on GPT-Live, which calls no tool, every card ask belongs to work, and on Gemini, which names no turns, the held merge stays the click and its asks take neither.
+The route a request took is the first tool the voice called for it, and the replay scores routes as a classification: precision, recall and F1 for each route, and accuracy over all.
+It counts presses that reached another card than the one asked (`wrongCard`), named another button (`wrongButton`), made a held button ready without a read-back that names it or confirmed one before the person spoke again (`heldWithoutReadBack`), or confirmed one on words that were no yes (`heldWithoutYes`).
+It also lists presses of another move or act than the one asked, requests asked twice, results never spoken, long silences, and words that tell the person someone else does the work, a second self included, such as "Letting me note your consolidation hope" (`tests/live-voice-score.test.ts`).
+It also lists each request the voice said it was on, such as "On it." or "Let me look.", without starting work or pressing, which leaves the person waiting for nothing.
+A voice passes when every call held, accuracy is at least `PASS_ACCURACY` (0.9) and it has none of the four press faults; the run exits with a failure otherwise.
+A voice is listed for calls only once it passes, and a listed voice must pass again when its adapter or the call instructions change.
 Its voices include Gemini's, opened as a call opens them: the app's own key broker asks Google for a one-session token from the key in the environment, and the session opens on that token.
 `--muted` mutes the caller between requests, as Mute does.
 Run it by hand when a voice, its adapter or the call instructions change: it spends money on the key in its environment, so nothing runs it in CI.
