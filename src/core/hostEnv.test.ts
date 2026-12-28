@@ -474,6 +474,24 @@ describe("desktopProgramEnv (a desktop program under the Nix package's launcher)
     expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("/opt/a/lib:");
   });
 
+  it("keeps the current folder the person listed after the launcher's folders", () => {
+    process.env.INFINITARY_NIX_LIBRARY_PATH = launcher;
+    process.env.LD_LIBRARY_PATH = `${launcher}:`;
+    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("");
+  });
+
+  it("leaves an explicitly empty variable alone outside the Nix package", () => {
+    delete process.env.INFINITARY_NIX_LIBRARY_PATH;
+    process.env.LD_LIBRARY_PATH = "";
+    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("");
+  });
+
+  it("leaves an unset variable unset outside the Nix package", () => {
+    delete process.env.INFINITARY_NIX_LIBRARY_PATH;
+    delete process.env.LD_LIBRARY_PATH;
+    expect("LD_LIBRARY_PATH" in desktopProgramEnv()).toBe(false);
+  });
+
   it("changes nothing outside the Nix package", () => {
     delete process.env.INFINITARY_NIX_LIBRARY_PATH;
     process.env.LD_LIBRARY_PATH = "/opt/a/lib";

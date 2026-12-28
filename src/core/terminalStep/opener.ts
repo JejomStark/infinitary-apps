@@ -133,7 +133,8 @@ export async function runInTerminal(
   // none: the person's own module folders, then Windows', as when they open it themselves. A path
   // handed down from PowerShell 7 names PowerShell 7's copies of modules both ship first, and
   // Windows PowerShell cannot load the Security one (`windowsPowerShellEnv`).
-  const own = options.platform === "win32" ? withoutModulePath(desktopProgramEnv()) : desktopProgramEnv();
+  const own =
+    options.platform === "win32" ? withoutModulePath(desktopProgramEnv()) : desktopProgramEnv();
   const env = terminalEnv(own, getWorkDisplay());
   const dir = await mkdtemp(join(tmpdir(), "infinitary-step-"));
   try {
