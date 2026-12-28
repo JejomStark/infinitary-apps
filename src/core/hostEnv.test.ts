@@ -486,6 +486,14 @@ describe("desktopProgramEnv (a desktop program under the Nix package's launcher)
     expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("");
   });
 
+  it("adds no current folder when the launcher's marker is set but the variable is unset or empty", () => {
+    process.env.INFINITARY_NIX_LIBRARY_PATH = launcher;
+    delete process.env.LD_LIBRARY_PATH;
+    expect("LD_LIBRARY_PATH" in desktopProgramEnv()).toBe(false);
+    process.env.LD_LIBRARY_PATH = "";
+    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("");
+  });
+
   it("leaves an unset variable unset outside the Nix package", () => {
     delete process.env.INFINITARY_NIX_LIBRARY_PATH;
     delete process.env.LD_LIBRARY_PATH;

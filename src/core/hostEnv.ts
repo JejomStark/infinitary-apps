@@ -436,13 +436,14 @@ export function desktopProgramEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.Process
   const env = personEnv(extra);
   const added = new Set((env[NIX_LIBRARY_PATH_ENV] ?? "").split(":").filter(Boolean));
   if (added.size === 0) return env;
+  delete env[NIX_LIBRARY_PATH_ENV];
+  if (!env.LD_LIBRARY_PATH) return env;
   // An empty entry means the current folder to the loader, so the person's own stay; alone it
   // would make an empty variable, which the loader ignores, so it is written as ".".
-  const kept = (env.LD_LIBRARY_PATH ?? "").split(":").filter((entry) => !added.has(entry));
+  const kept = env.LD_LIBRARY_PATH.split(":").filter((entry) => !added.has(entry));
   if (kept.length > 0)
     env.LD_LIBRARY_PATH = kept.length === 1 && kept[0] === "" ? "." : kept.join(":");
   else delete env.LD_LIBRARY_PATH;
-  delete env[NIX_LIBRARY_PATH_ENV];
   return env;
 }
 
