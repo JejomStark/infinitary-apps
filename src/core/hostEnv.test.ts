@@ -477,7 +477,7 @@ describe("desktopProgramEnv (a desktop program under the Nix package's launcher)
   it("keeps the current folder the person listed after the launcher's folders", () => {
     process.env.INFINITARY_NIX_LIBRARY_PATH = launcher;
     process.env.LD_LIBRARY_PATH = `${launcher}:`;
-    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("");
+    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe(".");
   });
 
   it("leaves an explicitly empty variable alone outside the Nix package", () => {
