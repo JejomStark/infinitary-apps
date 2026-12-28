@@ -468,6 +468,12 @@ describe("desktopProgramEnv (a desktop program under the Nix package's launcher)
     expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("/opt/a/lib:/opt/b/lib");
   });
 
+  it("keeps an empty entry of the person's own, which the loader reads as the current folder", () => {
+    process.env.INFINITARY_NIX_LIBRARY_PATH = launcher;
+    process.env.LD_LIBRARY_PATH = `/opt/a/lib::${launcher}`;
+    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("/opt/a/lib:");
+  });
+
   it("changes nothing outside the Nix package", () => {
     delete process.env.INFINITARY_NIX_LIBRARY_PATH;
     process.env.LD_LIBRARY_PATH = "/opt/a/lib";

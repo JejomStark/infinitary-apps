@@ -435,9 +435,9 @@ export const NIX_LIBRARY_PATH_ENV = "INFINITARY_NIX_LIBRARY_PATH";
 export function desktopProgramEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   const env = personEnv(extra);
   const added = new Set((env[NIX_LIBRARY_PATH_ENV] ?? "").split(":").filter(Boolean));
-  if (added.size === 0) return env;
-  const kept = (env.LD_LIBRARY_PATH ?? "").split(":").filter((entry) => entry && !added.has(entry));
-  if (kept.length > 0) env.LD_LIBRARY_PATH = kept.join(":");
+  // An empty entry means the current folder to the loader, so the person's own stay.
+  const kept = (env.LD_LIBRARY_PATH ?? "").split(":").filter((entry) => !added.has(entry));
+  if (kept.join(":") !== "") env.LD_LIBRARY_PATH = kept.join(":");
   else delete env.LD_LIBRARY_PATH;
   delete env[NIX_LIBRARY_PATH_ENV];
   return env;

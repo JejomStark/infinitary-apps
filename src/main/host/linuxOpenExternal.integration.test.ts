@@ -7,7 +7,7 @@ import { openExternalOnLinux } from "./linuxOpenExternal";
 
 // Intent: issue #616 (INF-9630) - on Linux, Electron's shell.openExternal
 // resolves even when xdg-open exits 3 ("no method available") or is missing.
-// openExternalOnLinux runs xdg-open via hostEnv() and rejects with a catalog
+// openExternalOnLinux runs xdg-open via desktopProgramEnv() and rejects with a catalog
 // message on missing binary or early non-zero exit while resolving on exit 0
 // or a long-lived browser launch.
 
