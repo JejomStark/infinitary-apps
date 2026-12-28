@@ -93,3 +93,31 @@ describe("openExternalOnLinux", () => {
     }
   });
 });
+
+// Intent: INA-6 - the Nix package's launcher sets LD_LIBRARY_PATH to Nix's own
+// libraries, which make the system's xdg-open and browsers die on an older
+// glibc; the opener must not see those folders.
+describe("openExternalOnLinux under the Nix package's launcher", () => {
+  const saved = { ...process.env };
+  afterEach(() => {
+    for (const key of ["LD_LIBRARY_PATH", "INFINITARY_NIX_LIBRARY_PATH"]) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("starts xdg-open without the launcher's library folders and keeps the person's own", async () => {
+    const dir = scratchDir();
+    const recorded = join(dir, "seen.txt");
+    const opener = writeScript(dir, "xdg-open", `printf '%s' "$LD_LIBRARY_PATH" > "${recorded}"`);
+    process.env.INFINITARY_NIX_LIBRARY_PATH =
+      "/nix/store/aaa-libsecret-0.21.7/lib:/nix/store/bbb-glib-2.88.3/lib";
+    process.env.LD_LIBRARY_PATH =
+      "/nix/store/aaa-libsecret-0.21.7/lib:/opt/mine/lib:/nix/store/bbb-glib-2.88.3/lib";
+
+    await openExternalOnLinux("https://example.com/", { command: opener, earlyExitMs: 1_000 });
+
+    expect(readFileSync(recorded, "utf8")).toBe("/opt/mine/lib");
+  });
+});

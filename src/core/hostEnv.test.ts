@@ -7,6 +7,7 @@ import { scratchDir } from "../../tests/helpers/scratchDirs";
 import {
   captureLoginPath,
   configureSettingsPath,
+  desktopProgramEnv,
   hostEnv,
   loginPathCapture,
   mergeSearchPath,
@@ -439,5 +440,37 @@ describe("hostEnv (no repository chosen by whoever started the app)", () => {
         else process.env[name] = value;
       }
     }
+  });
+});
+
+describe("desktopProgramEnv (a desktop program under the Nix package's launcher)", () => {
+  // Intent: INA-6 - the launcher's own libraries must not reach a browser or terminal.
+  const launcher = "/nix/store/aaa-libsecret-0.21.7/lib:/nix/store/bbb-glib-2.88.3/lib";
+  const saved = { ...process.env };
+  afterEach(() => {
+    for (const key of ["LD_LIBRARY_PATH", "INFINITARY_NIX_LIBRARY_PATH"]) {
+      if (saved[key] === undefined) delete process.env[key];
+      else process.env[key] = saved[key];
+    }
+  });
+
+  it("drops the variable when only the launcher's folders were in it", () => {
+    process.env.INFINITARY_NIX_LIBRARY_PATH = launcher;
+    process.env.LD_LIBRARY_PATH = launcher;
+    const env = desktopProgramEnv();
+    expect(env.LD_LIBRARY_PATH).toBeUndefined();
+    expect(env.INFINITARY_NIX_LIBRARY_PATH).toBeUndefined();
+  });
+
+  it("keeps the person's own folders in order", () => {
+    process.env.INFINITARY_NIX_LIBRARY_PATH = launcher;
+    process.env.LD_LIBRARY_PATH = `/opt/a/lib:${launcher}:/opt/b/lib`;
+    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("/opt/a/lib:/opt/b/lib");
+  });
+
+  it("changes nothing outside the Nix package", () => {
+    delete process.env.INFINITARY_NIX_LIBRARY_PATH;
+    process.env.LD_LIBRARY_PATH = "/opt/a/lib";
+    expect(desktopProgramEnv().LD_LIBRARY_PATH).toBe("/opt/a/lib");
   });
 });

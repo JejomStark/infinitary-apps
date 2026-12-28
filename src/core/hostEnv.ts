@@ -422,6 +422,27 @@ export function personEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return env;
 }
 
+/** Set by the Nix package's launcher: the folders it added to `LD_LIBRARY_PATH`. */
+export const NIX_LIBRARY_PATH_ENV = "INFINITARY_NIX_LIBRARY_PATH";
+
+/**
+ * `personEnv` for a program of the person's desktop (a browser, `xdg-open`, a
+ * terminal). The Nix package's launcher adds its own libraries to
+ * `LD_LIBRARY_PATH`; a desktop program loading them instead of its system's
+ * dies on a glibc older than Nix's, with no window. Only the launcher's
+ * folders go: the person's own entries stay.
+ */
+export function desktopProgramEnv(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  const env = personEnv(extra);
+  const added = new Set((env[NIX_LIBRARY_PATH_ENV] ?? "").split(":").filter(Boolean));
+  if (added.size === 0) return env;
+  const kept = (env.LD_LIBRARY_PATH ?? "").split(":").filter((entry) => entry && !added.has(entry));
+  if (kept.length > 0) env.LD_LIBRARY_PATH = kept.join(":");
+  else delete env.LD_LIBRARY_PATH;
+  delete env[NIX_LIBRARY_PATH_ENV];
+  return env;
+}
+
 /**
  * `hostEnv` for a developer script a task's shell runs, such as the
  * evaluation runner, whose git reaches the code host. Such a script opens

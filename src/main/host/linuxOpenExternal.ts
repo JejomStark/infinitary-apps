@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { hostEnv } from "@core/hostEnv";
+import { desktopProgramEnv } from "@core/hostEnv";
 import * as m from "@shared/i18n/messages.generated";
 
 /**
@@ -17,7 +17,7 @@ export type LinuxOpenExternalOptions = {
 };
 
 /**
- * Open a URL on Linux via `xdg-open` using `hostEnv()`. Rejects with a catalog
+ * Open a URL on Linux via `xdg-open` using `desktopProgramEnv()`. Rejects with a catalog
  * message when the binary cannot be spawned or exits non-zero within
  * `earlyExitMs`; resolves on exit 0 or once `xdg-open` has stayed alive past
  * the early-exit window.
@@ -27,7 +27,7 @@ export function openExternalOnLinux(
   options: LinuxOpenExternalOptions = {},
 ): Promise<void> {
   const command = options.command ?? "xdg-open";
-  const env = options.env ?? hostEnv();
+  const env = options.env ?? desktopProgramEnv();
   const earlyExitMs = options.earlyExitMs ?? LINUX_OPEN_EARLY_EXIT_MS;
 
   return new Promise<void>((resolve, reject) => {

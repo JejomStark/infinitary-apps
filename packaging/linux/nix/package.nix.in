@@ -51,6 +51,19 @@
   libxshmfence,
 }:
 
+let
+  # The folders the wrapper puts on LD_LIBRARY_PATH. It also names them in
+  # INFINITARY_NIX_LIBRARY_PATH so the app can take exactly these out again
+  # before it starts a program of the desktop (src/core/hostEnv.ts).
+  wrapperLibraries = lib.makeLibraryPath [
+    # koffi's native module dlopens libsecret; the executable's runpath
+    # alone does not reach that module's lookup.
+    libsecret
+    glib
+    libGL
+    vulkan-loader
+  ];
+in
 stdenv.mkDerivation {
   pname = "@PNAME@";
   version = "@VERSION@";
@@ -140,16 +153,8 @@ stdenv.mkDerivation {
           xvfb
         ]
       } \
-      --prefix LD_LIBRARY_PATH : ${
-        lib.makeLibraryPath [
-          # koffi's native module dlopens libsecret; the executable's runpath
-          # alone does not reach that module's lookup.
-          libsecret
-          glib
-          libGL
-          vulkan-loader
-        ]
-      }
+      --prefix LD_LIBRARY_PATH : ${wrapperLibraries} \
+      --set INFINITARY_NIX_LIBRARY_PATH ${wrapperLibraries}
     # Firstmate 3000's command, which this package takes the place of
     # (docs/linux-packages.md, "Arch, Omarchy and NixOS").
     ln -s "$out/bin/infinitary" "$out/bin/firstmate-3000"

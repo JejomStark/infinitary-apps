@@ -1,0 +1,13 @@
+{
+  "entries": [
+    {
+      "id": "linux-nix-links-open",
+      "kind": "fix",
+      "area": "other",
+      "title": "Links open from the Nix package on Linux",
+      "body": "On a Linux system that is not NixOS, the Nix package no longer hands its own libraries to your browser, file manager or terminal, so links and the terminal open as they do from your menu.",
+      "noPicture": "This changes which libraries a launched program loads, not a view or control.",
+      "provenance": { "origin": "change" }
+    }
+  ]
+}
